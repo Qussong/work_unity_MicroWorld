@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,7 +14,6 @@ public class VideoManager : MonoSingleton<VideoManager>
     public RawImage _rawImage;              // 비디오 표시할 RawImage
 
     [Header("=== 비디오 설정 ===")]
-    //public string _videoName;               // StreamingAssets 폴더 내 비디오 파일명
     public int _resolutionWidth;            // 비디오 렌더링 가로 해상도
     public int _resolutionHeight;           // 비디오 렌더링 세로 해상도
 
@@ -28,6 +26,7 @@ public class VideoManager : MonoSingleton<VideoManager>
     public RFIDManager _rfidManager;
     public List<string> _videoNameList = new List<string>();
     public bool _bContentPlaying = false;
+    private int _currentVideoIdx = -1;      // 현재 재생 중인 영상 인덱스
 
     #region 프로퍼티 이벤트 함수 + 추상 함수 구현
 
@@ -41,8 +40,6 @@ public class VideoManager : MonoSingleton<VideoManager>
 
         // VideoPlayer 컴포넌트 추가 및 설정
         _videoPlayer = gameObject.AddComponent<VideoPlayer>();
-        /*string videoPath = Path.Combine(Application.streamingAssetsPath, _videoName);
-        _videoPlayer.url = videoPath;                   // 비디오 파일 경로 설정*/
         _videoPlayer.targetTexture = _renderTexture;    // 비디오 출력 대상을 RenderTexture에 할당
         _videoPlayer.playOnAwake = false;               // 시작 시 자동 재생 금지
         _videoPlayer.isLooping = false;                 // 반복 재생 금지
@@ -54,6 +51,7 @@ public class VideoManager : MonoSingleton<VideoManager>
         _videoPlayer.loopPointReached += (vp) =>
         {
             _bContentPlaying = false;
+            _currentVideoIdx = -1;
             ResetVideo();
             _videoEndHandler?.Invoke(vp);
         };
@@ -78,14 +76,22 @@ public class VideoManager : MonoSingleton<VideoManager>
     /// </summary>
     public void PlayVideo()
     {
-        string videoName = _videoNameList[_rfidManager.GetRFIDIdx()];
-        string videoPath = Path.Combine(Application.streamingAssetsPath, videoName);
-        _videoPlayer.url = videoPath;                   // 비디오 파일 경로 설정
-
-        // 인덱스 초기화
+        int idx = _rfidManager.GetRFIDIdx();
         _rfidManager.ResetRFIDIdx();
 
-        _videoPlayer?.Play();
+        PlayVideoByIndex(idx);
+    }
+
+    /// <summary>
+    /// 현재 영상을 멈추고 다른 인덱스의 영상으로 교체 재생
+    /// </summary>
+    public void SwitchVideo(int newIdx)
+    {
+        if (newIdx == _currentVideoIdx) return;
+
+        _videoPlayer.Stop();
+        ClearRenderTexture();
+        PlayVideoByIndex(newIdx);
     }
 
     /// <summary>
@@ -110,6 +116,20 @@ public class VideoManager : MonoSingleton<VideoManager>
     #endregion
 
     #region 내부 호출 함수
+
+    /// <summary>
+    /// 인덱스로 영상 재생 (내부 공통 로직)
+    /// </summary>
+    private void PlayVideoByIndex(int idx)
+    {
+        _currentVideoIdx = idx;
+
+        string videoName = _videoNameList[idx];
+        string videoPath = Path.Combine(Application.streamingAssetsPath, videoName);
+        _videoPlayer.url = videoPath;
+
+        _videoPlayer?.Play();
+    }
 
     /// <summary>
     /// RenderTexture를 검정색으로 클리어

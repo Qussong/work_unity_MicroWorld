@@ -8,7 +8,6 @@ public class NavigationManager : MonoSingleton<NavigationManager>
     [Header("Views")]
     [SerializeField] private StartView _startView;
     [SerializeField] private ContentView _contentView;
-    [SerializeField] private ResultView _resultView;
 
     /// <summary>
     /// 프로퍼티
@@ -55,7 +54,6 @@ public class NavigationManager : MonoSingleton<NavigationManager>
     {
         StateMachine.AddState(new StartState(_startView));
         StateMachine.AddState(new ContentState(_contentView));
-        StateMachine.AddState(new ResultState(_resultView));
     }
 
     private void HandleStateChanged(IState oldState, IState newState)

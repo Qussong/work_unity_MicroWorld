@@ -214,17 +214,20 @@ public class RFIDManager : MonoBehaviour
                 hasNewData = false;
                 Debug.Log($"Unity에서 처리: UID={receivedUID}, Data={receivedData}");
 
-                if(true == VideoManager.Instance._bContentPlaying)
-                {
-                    Debug.Log("Content 재생중");
-                    return;
-                }
-
                 _rfidIdx = CheckUID();
                 if (-1 != _rfidIdx)
                 {
-                    VideoManager.Instance._bContentPlaying = true;
-                    NavigationManager.Instance.GoTo<ContentState>();
+                    if (VideoManager.Instance._bContentPlaying)
+                    {
+                        // 재생 중이면 다른 영상으로 교체
+                        VideoManager.Instance.SwitchVideo(_rfidIdx);
+                    }
+                    else
+                    {
+                        // 대기 상태에서 새 영상 재생
+                        VideoManager.Instance._bContentPlaying = true;
+                        NavigationManager.Instance.GoTo<ContentState>();
+                    }
                 }
                 else
                 {

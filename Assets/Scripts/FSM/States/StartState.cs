@@ -20,25 +20,24 @@ public class StartState : BaseState<StartState, StartView>
         {
             _bSet = true;
 
-            // vp Set
-            // RenderTexture »ı¼º (ºñµğ¿À Ãâ·ÂÀ» ´ãÀ» ¹öÆÛ)
+            // RenderTexture ìƒì„± (ì˜ìƒ ë Œë”ë§ìš©)
             RenderTexture renderTexture = new RenderTexture(1920, 1080, 0);
 
-            // VideoPlayer ÄÄÆ÷³ÍÆ® Ãß°¡ ¹× ¼³Á¤
+            // VideoPlayer ì„¤ì •
             string videoPath = Path.Combine(Application.streamingAssetsPath, _view._videoName);
-            _view._vp.url = videoPath;                   // ºñµğ¿À ÆÄÀÏ °æ·Î ¼³Á¤
-            _view._vp.targetTexture = renderTexture;    // ºñµğ¿À Ãâ·Â ´ë»óÀ» RenderTexture·Î ÁöÁ¤
-            _view._vp.playOnAwake = false;               // ½ÃÀÛ ½Ã ÀÚµ¿ Àç»ı ¹æÁö
-            _view._vp.isLooping = true;                 // ¹İº¹ Àç»ı ¼³Á¤
+            _view._vp.url = videoPath;                   // ì˜ìƒ íŒŒì¼ ê²½ë¡œ ì„¤ì •
+            _view._vp.targetTexture = renderTexture;    // ì˜ìƒ ì¶œë ¥ ëŒ€ìƒì„ RenderTextureë¡œ ì§€ì •
+            _view._vp.playOnAwake = false;               // ì‹œì‘ ì‹œ ìë™ ì¬ìƒ ë¹„í™œì„±í™”
+            _view._vp.isLooping = true;                 // ë°˜ë³µ ì¬ìƒ ì„¤ì •
 
-            // RawImage¿¡ RenderTexture ¿¬°á (È­¸é¿¡ Ç¥½Ã)
+            // RawImageì— RenderTexture ì ìš© (í™”ë©´ì— í‘œì‹œ)
             _view._rawImage.texture = renderTexture;
 
-            // VideoManager Set
+            // ì½˜í…ì¸  ì˜ìƒ ì¬ìƒ ì™„ë£Œ ì‹œ ëŒ€ê¸° í™”ë©´ìœ¼ë¡œ ë³µê·€
             VideoManager.Instance._videoEndHandler += (vp) => NavigationManager.Instance.GoTo<StartState>();
         }
 
-        // ´ë±âÈ­¸é ¿µ»ó Àç»ı
+        // ëŒ€ê¸°í™”ë©´ ì˜ìƒ ì¬ìƒ
         _view._vp?.Play();
     }
 
